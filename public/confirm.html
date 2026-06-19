@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>成绩确认 - 辅导员成绩管理系统</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #9b59b6 100%);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.confirm-card {
+  background: #fff; border-radius: 20px; width: 100%; max-width: 560px;
+  padding: 36px 28px 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+  position: relative;
+}
+.school-logo-corner {
+  position: absolute; top: -24px; right: -4px;
+  width: 64px; height: auto;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
+}
+.logo-icon { font-size: 44px; text-align: center; margin-bottom: 12px; }
+.confirm-card h1 { font-size: 22px; font-weight: 600; color: #1a1a2e; text-align: center; margin-bottom: 4px; }
+.sub-text { font-size: 13px; color: #888; text-align: center; margin-bottom: 24px; }
+
+.student-info {
+  background: #f0f3ff; border-radius: 12px; padding: 18px 20px; margin-bottom: 20px;
+}
+.info-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; }
+.info-row:last-child { margin-bottom: 0; }
+.info-label { color: #666; }
+.info-value { font-weight: 600; color: #1a1a2e; }
+
+.grade-section {
+  margin-bottom: 24px;
+}
+.grade-section h3 {
+  font-size: 15px; font-weight: 600; color: #1a1a2e; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.grade-table {
+  width: 100%; border-collapse: collapse; font-size: 13px; border-radius: 8px; overflow: hidden;
+}
+.grade-table th {
+  background: #f8f9fc; padding: 9px 10px; text-align: center; font-weight: 600;
+  color: #666; border-bottom: 2px solid #e8e9ee;
+}
+.grade-table td {
+  padding: 8px 10px; text-align: center; border-bottom: 1px solid #f0f1f3;
+}
+.grade-table tr:last-child td { border-bottom: none; }
+.grade-table .course-name { text-align: left; font-weight: 500; }
+.grade-cell { font-weight: 600; }
+.grade-cell.retake { color: #f39c12; }
+.grade-cell.retake-course { color: #e74c3c; }
+.grade-cell.fail { color: #e74c3c; }
+.grade-cell.na { color: #ccc; }
+
+.legend {
+  font-size: 11px; color: #999; margin-top: 8px; line-height: 1.6;
+  padding: 8px 12px; background: #fafafa; border-radius: 6px;
+}
+.legend span { margin-right: 12px; }
+.legend .retake-mark { color: #f39c12; }
+.legend .retake-course-mark { color: #e74c3c; }
+
+.status-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px;
+  border-radius: 20px; font-size: 13px; font-weight: 500; margin-bottom: 20px;
+}
+.status-badge.pending { background: #fef9e7; color: #d97706; }
+.status-badge.confirmed { background: #ecfdf5; color: #059669; }
+.dot { width: 8px; height: 8px; border-radius: 50%; }
+.dot.pending { background: #f39c12; animation: pulse 1.5s infinite; }
+.dot.confirmed { background: #27ae60; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+.btn-confirm {
+  width: 100%; padding: 13px; border: none; border-radius: 10px;
+  font-size: 16px; font-weight: 600; cursor: pointer;
+  background: linear-gradient(135deg, #5b7cfa, #7c5cfc); color: #fff;
+  transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-confirm:hover { opacity: 0.88; }
+.btn-confirm:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-confirm.confirmed-btn { background: linear-gradient(135deg, #27ae60, #2ecc71); }
+
+.note { font-size: 11px; color: #bbb; margin-top: 18px; line-height: 1.6; text-align: center; }
+.loading { display: none; text-align: center; padding: 40px 0; color: #888; }
+.spinner { width:32px;height:32px;border:3px solid #eee;border-top-color:#5b7cfa;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;margin-right:8px;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.error-card { text-align: center; padding: 48px 24px; color: #e74c3c; }
+.error-icon { font-size: 48px; margin-bottom: 12px; }
+
+#statusArea { text-align: center; }
+</style>
+</head>
+<body>
+<div class="loading" id="loading"><div class="spinner"></div>加载中...</div>
+
+<div class="confirm-card" id="confirmCard" style="display:none;">
+  <img src="/logo.png" alt="皖南医学院" class="school-logo-corner" />
+  <div class="logo-icon">&#x1F393;</div>
+  <h1>成绩确认</h1>
+  <p class="sub-text">辅导员成绩管理系统</p>
+
+  <div id="statusArea"></div>
+
+  <div class="student-info">
+    <div class="info-row"><span class="info-label">学生姓名：</span><span class="info-value" id="sName">-</span></div>
+    <div class="info-row"><span class="info-label">学号：</span><span class="info-value" id="sId">-</span></div>
+    <div class="info-row"><span class="info-label">院系/班级：</span><span class="info-value" id="sClass">-</span></div>
+    <div class="info-row"><span class="info-label">学期：</span><span class="info-value" id="sSemester">-</span></div>
+    <div class="info-row"><span class="info-label">辅导员：</span><span class="info-value" id="sCounselor">-</span></div>
+  </div>
+
+  <div class="grade-section" id="gradeSection">
+    <h3>&#x1F4CB; 我的成绩</h3>
+    <table class="grade-table">
+      <thead><tr><th>课程名称</th><th>学分</th><th>成绩</th><th>备注</th></tr></thead>
+      <tbody id="gradeBody"></tbody>
+    </table>
+    <div class="legend">
+      <span><span class="retake-mark">$</span> 补考成绩</span>
+      <span><span class="retake-course-mark">*</span> 重修成绩</span>
+    </div>
+  </div>
+
+  <button class="btn-confirm" id="btnConfirm" onclick="doConfirm()">
+    &#x2705; 确认我的成绩
+  </button>
+
+  <p class="note">请仔细核对以上成绩信息后点击确认。<br>确认后不可撤销，如有疑问请联系辅导员。</p>
+</div>
+
+<div class="error-card" id="errorCard" style="display:none;">
+  <div class="error-icon">&#x26A0;&#xFE0F;</div>
+  <h2>链接无效或已过期</h2>
+  <p style="color:#888;font-size:14px;margin-top:8px;">请联系您的辅导员获取正确的确认链接。</p>
+  <div id="errorDetail" style="margin-top:16px;padding:12px;background:#fef9e7;border-radius:8px;font-size:12px;color:#666;text-align:left;display:none;">
+    <strong>排查提示：</strong><br/>
+    • 确认链接格式应为 <code>http://xxx:3000/confirm.html?token=xxxx</code><br/>
+    • 不能直接打开本页面文件（需通过服务器访问）<br/>
+    • 链接中的 token 参数不可缺失或修改<br/>
+    • 当前地址栏：<span id="curUrl" style="word-break:break-all;color:#e74c3c;"></span>
+  </div>
+</div>
+
+<script>
+const token = new URLSearchParams(location.search).get('token');
+const loadingEl = document.getElementById('loading');
+const cardEl = document.getElementById('confirmCard');
+const errEl = document.getElementById('errorCard');
+
+async function loadInfo() {
+  if (!token) { showError('缺少 token 参数，请确认链接完整'); return; }
+  try {
+    const res = await fetch('/api/confirm/info?token=' + encodeURIComponent(token));
+    const data = await res.json();
+    if (data.error) { showError(data.error); return; }
+    if (!data.id) { showError('服务器未返回有效数据'); return; }
+
+    loadingEl.style.display = 'none';
+    cardEl.style.display = 'block';
+
+    document.getElementById('sName').textContent = data.studentName || '-';
+    document.getElementById('sId').textContent = data.studentId || '-';
+    const meta = data.meta || {};
+    document.getElementById('sClass').textContent = [meta.department, meta.className].filter(Boolean).join(' / ') || '-';
+    document.getElementById('sSemester').textContent = meta.semester || '-';
+    document.getElementById('sCounselor').textContent = data.counselorName || '-';
+
+    // Render grades
+    const gradeBody = document.getElementById('gradeBody');
+    const grades = data.grades || [];
+    if (grades.length === 0) {
+      gradeBody.innerHTML = '<tr><td colspan="4" style="color:#999;text-align:center;padding:16px;">暂无成绩数据</td></tr>';
+    } else {
+      gradeBody.innerHTML = grades.map(g => {
+        let gradeHtml = '';
+        let note = '';
+        let cls = 'grade-cell';
+        if (g.finalGrade === null || g.finalGrade === undefined) {
+          gradeHtml = '<span class="grade-cell na">-</span>';
+        } else {
+          let prefix = '';
+          if (g.isRetake) { prefix = '$'; cls += ' retake'; note = '补考'; }
+          if (g.isRetakeCourse) { prefix = '*'; cls += ' retake-course'; note = note ? note + '/重修' : '重修'; }
+          if (typeof g.finalGrade === 'number' && g.finalGrade < 60) { cls += ' fail'; if (!note) note = '不及格'; }
+          gradeHtml = `<span class="${cls}">${prefix}${g.finalGrade}</span>`;
+        }
+        return `<tr>
+          <td class="course-name">${esc(g.course)}</td>
+          <td>${g.credit || '-'}</td>
+          <td>${gradeHtml}</td>
+          <td style="font-size:12px;color:${note.includes('重修')?'#e74c3c':(note.includes('补考')?'#f39c12':'#999')}">${note || '-'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    updateStatus(data.confirmed);
+  } catch(e) { showError('网络错误: ' + (e.message || '无法连接服务器，请确认通过 http://localhost:3000 访问')); }
+}
+
+function updateStatus(confirmed) {
+  const area = document.getElementById('statusArea');
+  const btn = document.getElementById('btnConfirm');
+  if (confirmed) {
+    area.innerHTML = `<span class="status-badge confirmed"><span class="dot confirmed"></span>已确认</span>`;
+    btn.innerHTML = '&#x2705; 已确认完成';
+    btn.className = 'btn-confirm confirmed-btn';
+    btn.disabled = true;
+  } else {
+    area.innerHTML = `<span class="status-badge pending"><span class="dot pending"></span>待确认</span>`;
+  }
+}
+
+async function doConfirm() {
+  const btn = document.getElementById('btnConfirm');
+  btn.disabled = true; btn.innerHTML = '&#x23F3; 正在确认...';
+  try {
+    const res = await fetch('/api/confirm/' + encodeURIComponent(token), { method:'POST' });
+    const data = await res.json();
+    if (data.success) {
+      updateStatus(true);
+      showToast('确认成功！');
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = '&#x2705; 确认我的成绩';
+      alert(data.error || '确认失败，请重试');
+    }
+  } catch(e) {
+    btn.disabled = false;
+    btn.innerHTML = '&#x2705; 确认我的成绩';
+    alert('网络错误，请检查网络后重试');
+  }
+}
+
+function showToast(msg) {
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#27ae60;color:#fff;padding:10px 24px;border-radius:10px;z-index:99;font-size:14px;';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),2500);
+}
+
+function esc(s) {
+  if (s === null || s === undefined) return '';
+  const d = document.createElement('div'); d.textContent = String(s); return d.innerHTML;
+}
+
+function showError(reason) {
+  loadingEl.style.display = 'none';
+  errEl.style.display = 'block';
+  var detail = document.getElementById('errorDetail');
+  var curUrlEl = document.getElementById('curUrl');
+  if (detail && curUrlEl) {
+    detail.style.display = 'block';
+    curUrlEl.textContent = location.href;
+    if (reason) {
+      var reasonEl = document.createElement('div');
+      reasonEl.style.cssText = 'margin-top:8px;color:#e74c3c;font-size:12px;';
+      reasonEl.textContent = '错误原因: ' + reason;
+      detail.appendChild(reasonEl);
+    }
+  }
+}
+
+loadInfo();
+</script>
+</body>
+</html>

@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>辅导员成绩管理系统</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<style>
+:root{--p:#5b7cfa;--pd:#4a6cf7;--gs:#667eea;--gm:#764ba2;--ge:#9b59b6;--bg:#f5f6fa;--bc:#fff;--tp:#1a1a2e;--ts:#666;--tm:#999;--bd:#e8e9ee;--ok:#27ae60;--wn:#f39c12;--dn:#e74c3c;--ib:#3498db}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--tp);min-height:100vh}
+
+.header{background:linear-gradient(135deg,var(--gs) 0%,var(--gm) 60%,var(--ge)100%);color:#fff;padding:16px 32px 14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 20px rgba(102,126,234,.3)}
+.header-left{display:flex;align-items:center;gap:12px}
+.header-logo{font-size:30px}
+.header-title-group h1{font-size:22px;font-weight:600;letter-spacing:1px}
+.header-title-group p{font-size:13px;opacity:.82;margin-top:2px;font-weight:300}
+.header-right{display:flex;align-items:center;gap:12px}
+.user-info{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.92}
+.btn-logout{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;padding:5px 14px;border-radius:20px;cursor:pointer;font-size:13px}
+.btn-logout:hover{background:rgba(255,255,255,.28)}
+.school-logo{height:42px;width:auto;border-radius:50%;background:rgba(255,255,255,.15);padding:3px;object-fit:contain;filter:brightness(1.1)}
+
+.nav-tabs{background:var(--bc);display:flex;gap:0;border-bottom:1px solid var(--bd);padding:0 24px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.nav-tab{padding:14px 22px;cursor:pointer;font-size:14px;color:var(--ts);border-bottom:2.5px solid transparent;transition:all .2s;display:flex;align-items:center;gap:6px;user-select:none;white-space:nowrap}
+.nav-tab:hover{color:var(--p);background:#fafbff}
+.nav-tab.active{color:var(--p);border-bottom-color:var(--p);font-weight:500}
+.tab-icon{font-size:16px}
+
+.content{padding:28px 32px;min-height:calc(130vh - 130px);max-width:1200px;margin:0 auto;width:100%}
+.page-section{display:none}
+.page-section.active{display:block}
+
+/* ===== 文件上传 ===== */
+.upload-zone{border:2.5px dashed #c5c9e0;border-radius:14px;padding:64px 40px;text-align:center;background:#fdfdff;transition:all .25s;cursor:pointer}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--p);background:#f6f8ff}
+.upload-icon{font-size:52px;margin-bottom:14px;color:var(--p);display:block}
+.upload-text{font-size:17px;font-weight:600;color:var(--tp);margin-bottom:6px}
+.upload-hint{font-size:13px;color:var(--tm)}
+#fileInput{display:none}
+.upload-result{margin-top:20px;padding:16px 20px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;display:none}
+.upload-result.err{background:#fef2f2;border:1px solid #fecaca}
+.upload-meta{margin-top:14px;padding:14px 18px;background:#f8f9fc;border-radius:10px;font-size:13px;line-height:2}
+.meta-tag{display:inline-block;padding:2px 10px;background:#eef2ff;border-radius:6px;margin-right:8px;color:var(--p);font-weight:500}
+.course-tag{display:inline-block;padding:2px 8px;background:#f0f3ff;border-radius:4px;margin:2px;font-size:12px;color:var(--ts)}
+
+/* ===== 通用按钮 ===== */
+.btn{padding:8px 18px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:5px;transition:all .2s}
+.btn-primary{background:var(--p);color:#fff}.btn-primary:hover{background:var(--pd)}
+.btn-success{background:var(--ok);color:#fff}
+.btn-danger{background:var(--dn);color:#fff}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-outline{background:transparent;border:1.5px solid var(--bd);color:var(--ts)}.btn-outline:hover{border-color:var(--p);color:var(--p)}
+
+/* ===== 表格 ===== */
+.table-container{background:var(--bc);border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05);border:1px solid var(--bd)}
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{background:#f8f9fc;padding:11px 14px;text-align:left;font-size:13px;font-weight:600;color:var(--ts);border-bottom:2px solid var(--bd);white-space:nowrap}
+.data-table td{padding:10px 14px;font-size:13px;border-bottom:1px solid #f0f1f3}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:#fafbff}
+.empty-state{text-align:center;padding:48px;color:var(--tm);font-size:14px}
+.grade-cell{font-weight:500}.grade-cell.retake{color:var(--wn)}.grade-cell.rc{color:var(--dn)}.grade-cell.fail{color:var(--dn)}
+
+/* ===== 弹窗 ===== */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-box{background:#fff;border-radius:14px;width:92vw;max-width:1000px;max-height:85vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center}
+.modal-header h3{font-size:15px;font-weight:600}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--tm)}
+.modal-close:hover{color:var(--dn)}
+.modal-body{overflow:auto;padding:16px 20px;flex:1}
+.modal-footer{padding:12px 20px;border-top:1px solid var(--bd);text-align:right}
+.preview-table{width:100%;border-collapse:collapse;font-size:12px}
+.preview-table th,.preview-table td{padding:7px 10px;border:1px solid #eee;text-align:left;white-space:nowrap}
+.preview-table th{background:#f8f9fc;font-weight:600}
+
+/* ===== 数据分析 ===== */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px}
+.stat-card{background:var(--bc);border-radius:12px;padding:18px 20px;border:1px solid var(--bd);box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.stat-label{font-size:12px;color:var(--tm);margin-bottom:4px}
+.stat-value{font-size:28px;font-weight:700;color:var(--p)}
+.stat-sub{font-size:12px;color:var(--ts);margin-top:4px}
+.chart-container{background:var(--bc);border-radius:12px;padding:20px;border:1px solid var(--bd);margin-bottom:20px}
+.chart-container h3{font-size:14px;font-weight:600;margin-bottom:14px}
+.chart-canvas-wrap{position:relative;height:280px;width:100%}
+.chart-canvas-wrap canvas{width:100%!important;height:100%!important}
+.course-stat-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:16px}
+.course-stat-table th{background:#f8f9fc;padding:10px 12px;text-align:center;font-weight:600;color:var(--ts);border-bottom:2px solid var(--bd)}
+.course-stat-table td{padding:9px 12px;text-align:center;border-bottom:1px solid #f0f1f3}
+.course-stat-table td.cn{text-align:left;font-weight:500}
+
+/* ===== 文件对比（按截图4） ===== */
+.compare-section-title{font-size:18px;font-weight:700;color:var(--tp);margin-bottom:4px}
+.compare-section-subtitle{font-size:13px;color:var(--ts);margin-bottom:20px}
+.compare-boxes{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.compare-box{border:2px dashed #c5c9e0;border-radius:12px;padding:24px 20px;background:#fdfdff;text-align:center}
+.compare-box-title{font-size:15px;font-weight:600;color:var(--ts);margin-bottom:14px}
+.file-selector select{width:100%;padding:10px 14px;border:1.5px solid var(--bd);border-radius:8px;font-size:13px;outline:none;background:#fff;cursor:pointer}
+.file-selector select:focus{border-color:var(--p)}
+.compare-result-summary{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.result-badge{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px}
+.badge-add{background:#eef7ff;color:#0891b2}.badge-mod{background:#fff8ec;color:#d97706}.badge-del{background:#fef2f2;color:#dc2626}
+.history-list{margin-top:24px}
+.history-title{font-size:15px;font-weight:600;color:var(--ts);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.history-item{background:var(--bc);border:1px solid var(--bd);border-radius:8px;padding:14px 18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.h-name{font-weight:600;color:var(--tp)}.h-time{color:var(--tm);font-size:12px}
+.h-stats{display:flex;gap:14px;font-size:12px;margin-top:4px}
+.h-stat-add{color:#0891b2}.h-stat-mod{color:#d97706}.h-stat-del{color:#dc2626}
+
+/* ===== 签名确认（按截图1） ===== */
+.sig-header{margin-bottom:20px}
+.sig-header h3{font-size:17px;font-weight:700;color:var(--tp)}
+.sig-header p{font-size:13px;color:var(--ts);margin-top:4px}
+.file-select-row{margin-bottom:18px}
+.file-select-row select{width:100%;max-width:100%;padding:10px 14px;border:1.5px solid var(--bd);border-radius:8px;font-size:14px;outline:none;background:#fff;cursor:pointer}
+.action-bar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.btn-action-lg{padding:10px 22px;border-radius:8px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:none;transition:all .2s}
+.btn-gen-link{background:var(--p);color:#fff}.btn-gen-link:hover{background:var(--pd)}
+.btn-view-progress{background:transparent;border:1.5px solid var(--bd);color:var(--ts)}.btn-view-progress:hover{border-color:var(--p);color:var(--p)}
+
+/* 确认链接列表（按截图1样式） */
+.sig-generated-info{margin-bottom:16px}
+.sig-generated-info strong{font-size:15px;color:var(--tp)}
+.sig-generated-hint{font-size:13px;color:var(--ts);margin-top:4px}
+.sig-student-list{display:flex;flex-direction:column;gap:8px}
+.sig-student-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border:1px solid var(--bd);border-radius:10px}
+.sig-stu-name{font-weight:600;font-size:14px;min-width:60px;color:var(--tp)}
+.sig-stu-course-count{font-size:12px;color:var(--tm);white-space:nowrap}
+.sig-link-input{flex:1;padding:6px 10px;border:1px solid var(--bd);border-radius:6px;font-size:12px;font-family:monospace;color:var(--ib);background:#f8f9fc;outline:none}
+.sig-link-input:focus{border-color:var(--p)}
+.btn-copy-sm{padding:5px 14px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid var(--bd);background:#fff;color:var(--ts);transition:all .15s}
+.btn-copy-sm:hover{border-color:var(--p);color:var(--p)}
+.btn-send-sm{padding:5px 18px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;border:none;background:var(--p);color:#fff;transition:all .15s}
+.btn-send-sm:hover{background:var(--pd)}
+
+/* 进度区域（按截图1） */
+.progress-section{margin-top:20px;background:var(--bc);border-radius:12px;border:1px solid var(--bd);padding:18px 20px}
+.progress-title{font-size:15px;font-weight:700;color:var(--tp);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.progress-header-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px;font-weight:600;color:var(--ts)}
+.pbar-bg{height:10px;background:#eef0f5;border-radius:5px;overflow:hidden;margin-bottom:12px}
+.pbar-fill{height:100%;background:linear-gradient(90deg,var(--p),#9b59b6);border-radius:5px;transition:width .4s ease}
+.status-list{font-size:13px;line-height:2.1;max-height:400px;overflow-y:auto}
+.status-item{display:flex;align-items:center;gap:6px}
+.status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-ok{background:var(--ok)}.dot-pd{background:var(--wn)}
+.status-name{font-weight:600;color:var(--tp)}
+.status-detail{color:var(--tm);font-size:12px}
+
+/* ===== 学生信息 ===== */
+.search-bar{display:flex;gap:10px;margin-bottom:18px;align-items:center}
+.search-bar input{flex:1;padding:9px 14px;border:1.5px solid var(--bd);border-radius:8px;font-size:13px;outline:none;max-width:400px}
+.search-bar input:focus{border-color:var(--p)}
+.search-bar select{padding:9px 14px;border:1.5px solid var(--bd);border-radius:8px;font-size:13px;outline:none}
+
+.footer{text-align:center;padding:20px;font-size:12px;color:var(--tm);border-top:1px solid var(--bd);margin-top:20px}
+.toast{position:fixed;top:20px;right:20px;padding:12px 20px;border-radius:10px;font-size:13px;z-index:200;transform:translateX(400px);transition:transform .3s ease;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.toast.show{transform:translateX(0)}
+.toast-success{background:var(--ok)}.toast-error{background:var(--dn)}.toast-info{background:var(--ib)}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <span class="header-logo">&#x1F393;</span>
+    <div class="header-title-group">
+      <h1>辅导员成绩管理系统</h1>
+      <p>成绩导入 · 数据分析 · 电子签名确认</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <img src="/logo.png" alt="校徽" class="school-logo"/>
+    <span class="user-info"><span>&#x1F464;</span> <strong id="displayUser">辅导员</strong></span>
+    <button class="btn-logout" onclick="doLogout()">退出</button>
+  </div>
+</header>
+
+<nav class="nav-tabs" id="navTabs">
+  <div class="nav-tab active" data-pg="upload" onclick="go('upload',this)"><span class="tab-icon">&#x1F4E4;</span> 文件上传</div>
+  <div class="nav-tab" data-pg="files" onclick="go('files',this)"><span class="tab-icon">&#x1F4C1;</span> 文件管理</div>
+  <div class="nav-tab" data-pg="analytics" onclick="doAna();go('analytics',this)"><span class="tab-icon">&#x1F4CA;</span> 数据分析</div>
+  <div class="nav-tab" data-pg="compare" onclick="loadComp();go('compare',this)"><span class="tab-icon">&#x1F50D;</span> 文件对比</div>
+  <div class="nav-tab" data-pg="signature" onclick="loadSig();go('signature',this)"><span class="tab-icon">&#x270F;&#xFE0F;</span> 签名确认</div>
+  <div class="nav-tab" data-pg="students" onclick="loadStu();go('students',this)"><span class="tab-icon">&#x1F465;</span> 学生信息</div>
+</nav>
+
+<main class="content">
+
+<!-- ========== 页面1：文件上传 ========== -->
+<section id="pg-upload" class="page-section active">
+  <div class="upload-zone" id="uz" onclick="document.getElementById('fi').click()">
+    <span class="upload-icon">&#x2601;</span>
+    <p class="upload-text">拖拽成绩报表到此处或点击上传</p>
+    <p class="upload-hint">支持 .xlsx、.xls 格式 | 学号11位数字 | $ 补考 * 重修</p>
+    <input type="file" id="fi" accept=".xlsx,.xls,.csv" onchange="onFile(this.files[0])">
+  </div>
+  <div class="upload-result" id="ur"></div>
+</section>
+
+<!-- ========== 页面2：文件管理 ========== -->
+<section id="pg-files" class="page-section">
+  <div class="table-container">
+    <table class="data-table"><thead><tr><th>文件名</th><th>院系/专业</th><th>学期</th><th>班级</th><th>学生数</th><th>课程数</th><th>时间</th><th>操作</th></tr></thead>
+    <tbody id="ftb"></tbody></table>
+  </div>
+</section>
+
+<!-- ========== 页面3：数据分析 ========== -->
+<section id="pg-analytics" class="page-section">
+  <div class="search-bar">
+    <select id="afs" onchange="doAna()" style="padding:9px 14px;border:1.5px solid var(--bd);border-radius:8px;font-size:13px;"><option value="">-- 选择文件 --</option></select>
+  </div>
+  <div id="ac"></div>
+</section>
+
+<!-- ========== 页面4：文件对比（按截图4重做） ========== -->
+<section id="pg-compare" class="page-section">
+  <div class="compare-section-title">&#x1F50D; Excel文件对比</div>
+  <div class="compare-section-subtitle">上传两个Excel文件，系统将精确比对差异</div>
+
+  <div class="compare-boxes">
+    <div class="compare-box">
+      <div class="compare-box-title">文件1（原始）：</div>
+      <div class="file-selector">
+        <select id="cf1"><option value="">选择文件</option><option value="">未选择任何文件</option></select>
+      </div>
+    </div>
+    <div class="compare-box">
+      <div class="compare-box-title">文件2（新版）：</div>
+      <div class="file-selector">
+        <select id="cf2"><option value="">选择文件</option><option value="">未选择任何文件</option></select>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="runComp()" style="padding:12px 28px;font-size:15px;font-weight:600;margin-bottom:24px;">&#x25B6; 开始对比</button>
+
+  <div id="cr"></div>
+
+  <div class="history-list">
+    <div class="history-title">&#x1F553; 历史对比记录</div>
+    <div id="hl">
+      <div style="display:flex;align-items:center;gap:6px;color:var(--tm);font-size:13px;">
+        <span>&#x1F504;</span> 刷新历史
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 页面5：签名确认（按截图1重做） ========== -->
+<section id="pg-signature" class="page-section">
+  <div class="sig-header">
+    <h3>&#x270F;&#xFE0F; 电子签名确认管理</h3>
+    <p>选择文件，为每个学生生成成绩确认链接</p>
+  </div>
+
+  <div class="file-select-row">
+    <select id="sfs" onchange="onSfCh()">
+      <option value="">-- 选择文件 --</option>
+    </select>
+  </div>
+
+  <div class="action-bar" id="sa" style="display:none;">
+    <button class="btn-action-lg btn-gen-link" onclick="genSig()">&#x1F517; 生成确认链接</button>
+    <button class="btn-action-lg btn-view-progress" onclick="refSig()">&#x1F440; 查看确认进度</button>
+  </div>
+
+  <!-- 签名链接列表区域 (ID=sla，与JS中renderSL对应) -->
+  <div id="sla"></div>
+
+  <!-- 进度追踪区域 -->
+  <div class="progress-section" id="ps" style="display:none;">
+    <div class="progress-title">&#x1F4CB; 签名确认进度</div>
+    <div class="progress-header-row">
+      <span id="ptxt">0 / 0</span>
+    </div>
+    <div class="pbar-bg"><div class="pbar-fill" id="pbar" style="width:0%"></div></div>
+    <div class="status-list" id="slst"></div>
+  </div>
+</section>
+
+<!-- ========== 页面6：学生信息 ========== -->
+<section id="pg-students" class="page-section">
+  <div class="search-bar">
+    <input type="text" id="ss" placeholder="搜学号或姓名..." oninput="filtStu()"/>
+    <select id="sfs2" onchange="loadStu()" style="padding:9px 14px;border:1.5px solid var(--bd);border-radius:8px;font-size:13px;"><option value="">-- 所有 --</option></select>
+  </div>
+  <div class="table-container" style="overflow-x:auto"><table class="data-table" id="stbl" style="min-width:600px"><thead id="sth"></thead><tbody id="stb"></tbody></table></div>
+</section>
+
+</main>
+
+<footer class="footer">&copy; 2026 辅导员成绩管理系统 | 电子签名功能支持手机端访问</footer>
+
+<div class="modal-overlay" id="pm">
+  <div class="modal-box"><div class="modal-header"><h3 id="pmT">预览</h3><button class="modal-close" onclick="document.getElementById('pm').classList.remove('show')">&times;</button></div>
+    <div class="modal-body" id="pmB"></div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="document.getElementById('pm').classList.remove('show')">关闭</button></div>
+  </div>
+</div>
+<div class="toast" id="tst"></div>
+
+<script>
+// ====== V5: 全面修复版 ======
+
+// ---- 认证检查 ----
+var TOKEN = localStorage.getItem('token');
+if (!TOKEN) { location.href = '/login.html'; }
+var U = JSON.parse(localStorage.getItem('user') || '{}');
+try { document.getElementById('displayUser').textContent = U.name || U.username || '辅导员'; } catch(e) {}
+
+// ---- API封装 ----
+function api(p, o) {
+  o = o || {};
+  o.headers = o.headers || {};
+  o.headers['Authorization'] = 'Bearer ' + TOKEN;
+  return fetch(p, o).then(function(r) {
+    return r.ok ? r.json() : r.json().then(function(e) { return Promise.reject(e); });
+  });
+}
+
+// ---- Toast提示 ----
+function toast(msg, tp) {
+  var el = document.getElementById('tst');
+  el.textContent = msg;
+  el.className = 'toast toast-' + (tp || 'info') + ' show';
+  setTimeout(function() { el.classList.remove('show'); }, 2500);
+}
+
+// ---- Tab切换 ----
+function go(pid, tab) {
+  var i, secs = document.querySelectorAll('.page-section');
+  for (i = 0; i < secs.length; i++) secs[i].classList.remove('active');
+  var tabs = document.querySelectorAll('.nav-tab');
+  for (i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+  var pg = document.getElementById('pg-' + pid);
+  if (pg) pg.classList.add('active');
+  if (tab) tab.classList.add('active');
+  if (pid === 'files') loadFiles();
+}
+
+function doLogout() {
+  api('/api/logout', { method: 'POST' }).catch(function() {});
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+  location.href = '/login.html';
+}
+
+// ============================================================
+//  页面1：文件上传
+// ============================================================
+var uz = document.getElementById('uz');
+uz.addEventListener('dragover', function(e) { e.preventDefault(); uz.classList.add('dragover'); });
+uz.addEventListener('dragleave', function() { uz.classList.remove('dragover'); });
+uz.addEventListener('drop', function(e) {
+  e.preventDefault();
+  uz.classList.remove('dragover');
+  if (e.dataTransfer && e.dataTransfer.files.length) onFile(e.dataTransfer.files[0]);
+});
+
+function onFile(file) {
+  if (!file) return;
+  var ext = file.name.split('.').pop().toLowerCase();
+  if (['xlsx', 'xls', 'csv'].indexOf(ext) < 0) { toast('仅支持 xlsx / xls / csv 格式', 'error'); return; }
+
+  var re = document.getElementById('ur');
+  re.style.display = 'block';
+  re.className = 'upload-result';
+  re.innerHTML = '<span style="color:#5b7cfa;">正在解析 ' + E(file.name) + ' ...</span>';
+
+  var fd = new FormData();
+  fd.append('file', file);
+
+  fetch('/api/upload', { method: 'POST', headers: { 'Authorization': 'Bearer ' + TOKEN }, body: fd })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (!d.success) throw new Error(d.error || '上传失败');
+
+      var m = d.meta || {}, cs = d.courses || [];
+      var h = '';
+      h += '<span style="color:#27ae60;font-weight:600;font-size:15px;">&#x2714; 上传成功！</span>  <b>' + E(d.fileName) + '</b>';
+      h += '<div class="upload-meta">';
+      h += '<div>';
+      h += '<span class="meta-tag">' + E(m.department || '?') + '</span>';
+      h += '<span class="meta-tag">' + E(m.major || '?') + '</span>';
+      h += '<span class="meta-tag">' + E(m.grade || '') + '级</span>';
+      h += '<span class="meta-tag">' + E(m.className || '') + '</span>';
+      h += '</div>';
+      h += '学期：<b>' + E(m.semester || '-') + '</b> | 学生：<b>' + d.rowCount + '</b>人 | 课程：<b>' + cs.length + '</b>门';
+      h += '<div style="margin-top:6px;">课程：' + cs.map(function(c) {
+        return '<span class="course-tag">' + E(c.name) + (c.credit ? '[' + c.credit + '学分]' : '') + '</span>';
+      }).join(' ') + '</div>';
+
+      // 前5名学生预览
+      if (d.preview && d.preview.length) {
+        h += '<div style="margin-top:12px;border-top:1px solid #e0e0e0;padding-top:10px;">';
+        h += '<b style="font-size:13px;">前5名学生预览：</b>';
+        h += '<table class="preview-table" style="margin-top:6px;"><thead><tr><th>学号</th><th>姓名</th><th>性别</th>';
+        cs.forEach(function(c) { h += '<th>' + E(c.name) + '</th>'; });
+        h += '</tr></thead><tbody>';
+        d.preview.forEach(function(s) {
+          h += '<tr><td>' + E(s.studentId) + '</td><td>' + E(s.name) + '</td><td>' + E(s.gender) + '</td>';
+          cs.forEach(function(c) {
+            var g = (s.grades || []).find(function(gr) { return gr.course === c.name; });
+            h += '<td>' + (g && g.finalGrade !== null ? FG(g) : '<span style="color:#ccc">-</span>') + '</td>';
+          });
+          h += '</tr>';
+        });
+        h += '</tbody></table></div>';
+      }
+      h += '</div>';
+      re.innerHTML = h;
+      toast('成功导入 ' + d.rowCount + ' 名学生数据', 'success');
+
+      // 刷新文件下拉框
+      refreshAllSelects();
+    })
+    .catch(function(err) {
+      re.className = 'upload-result err';
+      re.innerHTML = '<span style="color:#e74c3c;">&#x2716; ' + E(err.message || err.error || '解析失败') + '</span>';
+      toast(err.message || err.error || '解析失败', 'error');
+    });
+}
+
+function FG(g) {
+  if (g.finalGrade === null || g.finalGrade === undefined) return '<span style="color:#ccc">-</span>';
+  var v = g.finalGrade, p = '', c = 'grade-cell';
+  if (g.isRetake) { p = '$'; c += ' retake'; }
+  if (g.isRetakeCourse) { p = '*'; c += ' rc'; }
+  if (typeof v === 'number' && v < 60) c += ' fail';
+  return '<span class="' + c + '">' + p + v + '</span>';
+}
+
+// ============================================================
+//  页面2：文件管理
+// ============================================================
+function loadFiles() {
+  api('/api/files').then(function(files) {
+    var tb = document.getElementById('ftb');
+    if (!files.length) {
+      tb.innerHTML = '<tr><td colspan="8" class="empty-state">暂无文件，请先上传成绩报表</td></tr>';
+      return;
+    }
+    tb.innerHTML = files.map(function(f) {
+      var m = f.meta || {}, cs = f.courses || [];
+      return '<tr>'
+        + '<td><b>' + E(f.original_name) + '</b></td>'
+        + '<td style="font-size:12px">' + E(m.department || '-') + ' / ' + E(m.major || '-') + '</td>'
+        + '<td>' + E(m.semester || '-') + '</td>'
+        + '<td>' + E(m.className || '-') + '</td>'
+        + '<td>' + f.row_count + '人</td>'
+        + '<td>' + cs.length + '门</td>'
+        + '<td style="font-size:12px;color:#999">' + fmtD(f.created_at) + '</td>'
+        + '<td>'
+        + '<button class="btn btn-sm btn-outline" onclick="prevF(\'' + f.id + '\',\'' + escapeAttr(f.original_name) + '\')">预览</button> '
+        + '<button class="btn btn-sm btn-danger" onclick="delF(\'' + f.id + '\')">删除</button>'
+        + '</td></tr>';
+    }).join('');
+  }).catch(function(e) {
+    console.error('loadFiles error:', e);
+    toast('加载文件列表失败', 'error');
+  });
+}
+
+function prevF(id, name) {
+  api('/api/files/' + id + '/data?page=1&pageSize=200').then(function(d) {
+    var cs = d.courses || [];
+    var h = '<table class="preview-table"><thead><tr><th>学号</th><th>姓名</th><th>性别</th>';
+    cs.forEach(function(c) {
+      h += '<th>' + E(c.name) + (c.credit ? '<br><small style="color:#999">' + c.credit + '学分</small>' : '') + '</th>';
+    });
+    h += '</tr></thead><tbody>';
+    d.data.forEach(function(s) {
+      h += '<tr><td>' + E(s.studentId) + '</td><td>' + E(s.name) + '</td><td>' + E(s.gender) + '</td>';
+      cs.forEach(function(c) {
+        var g = (s.grades || []).find(function(gg) { return gg.course === c.name; });
+        h += '<td>' + (g ? FG(g) : '<span style="color:#ccc">-</span>') + '</td>';
+      });
+      h += '</tr>';
+    });
+    h += '</tbody></table>';
+    document.getElementById('pmT').textContent = name + ' - 数据预览';
+    document.getElementById('pmB').innerHTML = h;
+    document.getElementById('pm').classList.add('show');
+  }).catch(function() { toast('预览失败', 'error'); });
+}
+
+function delF(id) {
+  if (!confirm('确定删除此文件？删除后不可恢复。')) return;
+  api('/api/files/' + id, { method: 'DELETE' }).then(function() {
+    toast('已删除', 'success');
+    loadFiles();
+    refreshAllSelects();
+  }).catch(function(e) { toast(e.error || '删除失败', 'error'); });
+}
+
+// ============================================================
+//  页面3：数据分析
+// ============================================================
+function doAna() {
+  var fid = document.getElementById('afs').value;
+  var c = document.getElementById('ac');
+  if (!fid) { c.innerHTML = ''; return; }
+  c.innerHTML = '<div style="text-align:center;padding:40px;color:#999;"><p>&#x23F3; 正在分析数据...</p></div>';
+
+  api('/api/analytics?fileId=' + fid).then(function(data) {
+    c.innerHTML = renderAna(data);
+    initCharts(data);
+  }).catch(function(e) {
+    c.innerHTML = '<div style="text-align:center;padding:40px;"><p style="color:#e74c3c;">&#x2716; ' + E(e.error || '分析失败') + '</p></div>';
+  });
+}
+
+function renderAna(d) {
+  var st = d.courseStats || [];
+  if (!st.length) return '<div class="empty-state">该文件暂无统计数据</div>';
+
+  var h = '';
+  // 统计卡片
+  h += '<div class="stats-grid">';
+  h += '<div class="stat-card"><div class="stat-label">学生总数</div><div class="stat-value">' + d.totalStudents + '</div><div class="stat-sub">男 ' + d.maleCount + ' / 女 ' + d.femaleCount + '</div></div>';
+  h += '<div class="stat-card"><div class="stat-label">课程总数</div><div class="stat-value">' + st.length + '</div></div>';
+  h += '<div class="stat-card"><div class="stat-label">总体均分</div><div class="stat-value">' + d.overallAvg + '</div></div>';
+  h += '<div class="stat-card"><div class="stat-label">班级</div><div class="stat-value" style="font-size:16px">' + E((d.meta && d.meta.className) || '-') + '</div><div class="stat-sub">' + E((d.meta && d.meta.department) || '-') + '</div></div>';
+  h += '</div>';
+
+  // 课程统计表
+  h += '<div class="chart-container"><h3>各科成绩统计</h3>';
+  h += '<table class="course-stat-table"><thead><tr><th class="cn">课程</th><th>学分</th><th>类型</th><th>均分</th><th>最高</th><th>最低</th><th>及格率</th><th>不及格</th><th>补考</th><th>重修</th></tr></thead><tbody>';
+  st.forEach(function(s) {
+    h += '<tr>';
+    h += '<td class="cn">' + E(s.course) + '</td>';
+    h += '<td>' + (s.credit || '-') + '</td>';
+    h += '<td style="font-size:12px">' + E(s.type || '-') + '</td>';
+    h += '<td style="font-weight:700;color:var(--p)">' + s.avg + '</td>';
+    h += '<td style="color:var(--ok)">' + s.max + '</td>';
+    h += '<td style="color:var(--dn)">' + s.min + '</td>';
+    var pr = parseFloat(s.passRate);
+    h += '<td><b style="color:' + (pr >= 80 ? 'var(--ok)' : pr >= 60 ? 'var(--wn)' : 'var(--dn)') + '">' + s.passRate + '%</b></td>';
+    h += '<td style="color:var(--dn)">' + s.failCount + '</td>';
+    h += '<td style="color:var(--wn)">' + (s.retakeCount || 0) + '</td>';
+    h += '<td style="color:var(--dn)">' + (s.retakeCourseCount || 0) + '</td>';
+    h += '</tr>';
+  });
+  h += '</tbody></table></div>';
+
+  // 图表区域
+  h += '<div class="chart-container"><h3>' + E(st[0].course) + ' — 成绩分布</h3><div class="chart-canvas-wrap"><canvas id="distChart"></canvas></div></div>';
+  h += '<div class="chart-container"><h3>各科平均分 & 及格率 对比</h3><div class="chart-canvas-wrap"><canvas id="barChart"></canvas></div></div>';
+
+  return h;
+}
+
+function initCharts(d) {
+  var st = d.courseStats || [];
+  if (!st.length) return;
+
+  // 动态加载 Chart.js
+  var sc = document.createElement('script');
+  sc.src = '/chart.umd.js?v=20260619';
+  sc.onload = function() {
+    if (typeof Chart === 'undefined') return;
+
+    // 饼图 - 成绩分布
+    var dist = st[0].distribution || {};
+    var dc = document.getElementById('distChart');
+    if (dc) {
+      new Chart(dc.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: ['优秀(90+)', '良好(80-89)', '中等(70-79)', '及格(60-69)', '不及格(<60)'],
+          datasets: [{
+            data: [dist.excellent || 0, dist.good || 0, dist.medium || 0, dist.pass || 0, dist.fail || 0],
+            backgroundColor: ['#27ae60', '#3498db', '#f39c12', '#9b59b6', '#e74c3c']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+
+    // 柱状图 - 各科对比
+    var bcEl = document.getElementById('barChart');
+    if (bcEl) {
+      new Chart(bcEl.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: st.map(function(s) { return s.course; }),
+          datasets: [
+            { label: '平均分', data: st.map(function(s) { return parseFloat(s.avg); }), backgroundColor: '#5b7cfa', borderRadius: 4 },
+            { label: '及格率%', data: st.map(function(s) { return parseFloat(s.passRate); }), backgroundColor: '#27ae60', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true } },
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+  };
+  document.head.appendChild(sc);
+}
+
+// ============================================================
+//  页面4：文件对比
+// ============================================================
+function loadComp() {
+  api('/api/files').then(function(f) {
+    var optHtml = '<option value="">选择文件</option>';
+    for (var i = 0; i < f.length; i++) {
+      optHtml += '<option value="' + f[i].id + '">' + E(f[i].original_name) + '</option>';
+    }
+    document.getElementById('cf1').innerHTML = optHtml;
+    document.getElementById('cf2').innerHTML = optHtml;
+    loadCH();
+  }).catch(function(e) { console.error('loadComp error:', e); });
+}
+
+function loadCH() {
+  api('/api/compare/history').then(function(h) {
+    var el = document.getElementById('hl');
+    if (!h.length) {
+      el.innerHTML = '<div style="color:#999;font-size:13px;padding:10px 0;">暂无历史对比记录</div>';
+      return;
+    }
+    el.innerHTML = '';
+    for (var i = 0; i < h.length; i++) {
+      var hi = h[i];
+      var r = hi.result || {};
+      var itemDiv = document.createElement('div');
+      itemDiv.className = 'history-item';
+      itemDiv.innerHTML = '<div>'
+        + '<div><span class="h-name">' + E(hi.file1_name || '?') + '</span> &#x2194; <span class="h-name">' + E(hi.file2_name || '?') + '</span></div>'
+        + '<div class="h-stats">'
+        + '<span class="h-stat-add">+' + (r.addedCount || 0) + ' 新增</span>'
+        + '<span class="h-stat-mod">~' + (r.modifiedCount || 0) + ' 修改</span>'
+        + '<span class="h-stat-del">-' + (r.removedCount || 0) + ' 删除</span>'
+        + '</div></div>'
+        + '<span class="h-time">' + fmtD(hi.created_at) + '</span>';
+      el.appendChild(itemDiv);
+    }
+  }).catch(function(e) { console.error('loadCH error:', e); });
+}
+
+function runComp() {
+  var f1 = document.getElementById('cf1').value;
+  var f2 = document.getElementById('cf2').value;
+
+  if (!f1 || !f2) { toast('请先选择两个文件', 'error'); return; }
+  if (f1 === f2) { toast('不能选择相同的文件进行对比', 'error'); return; }
+
+  toast('正在对比，请稍候...', 'info');
+
+  api('/api/compare', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ file1Id: f1, file2Id: f2 })
+  }).then(function(d) {
+    var el = document.getElementById('cr');
+    var h = '';
+
+    // 结果摘要
+    h += '<div class="compare-result-summary">';
+    h += '<span class="result-badge badge-add">+ ' + d.summary.added + ' 新增</span>';
+    h += '<span class="result-badge badge-mod">~ ' + d.summary.modified + ' 修改</span>';
+    h += '<span class="result-badge badge-del">- ' + d.summary.removed + ' 删除</span>';
+    h += '</div>';
+
+    // 变动明细
+    if (d.modified && d.modified.length) {
+      h += '<div class="chart-container"><h3>变动明细（成绩变化的学生）</h3>';
+      h += '<div style="max-height:400px;overflow:auto"><table class="preview-table"><thead>';
+      h += '<tr><th>学号</th><th>姓名</th><th>课程</th><th>原成绩</th><th>新成绩</th></tr></thead><tbody>';
+      for (var mi = 0; mi < d.modified.length; mi++) {
+        var m = d.modified[mi];
+        var changes = m.gradeChanges || [];
+        for (var ci = 0; ci < changes.length; ci++) {
+          var gc = changes[ci];
+          var om = gc.oldIsRetake ? '$' : (gc.oldIsRetakeCourse ? '*' : '');
+          var nm = gc.newIsRetake ? '$' : (gc.newIsRetakeCourse ? '*' : '');
+          h += '<tr>';
+          h += '<td>' + E(m.studentId) + '</td>';
+          h += '<td>' + E(m.name) + '</td>';
+          h += '<td>' + E(gc.course) + '</td>';
+          h += '<td style="color:#888">' + (gc.oldGrade !== null ? om + E(String(gc.oldGrade)) : '-') + '</td>';
+          h += '<td style="color:var(--p);font-weight:600">' + (gc.newGrade !== null ? nm + E(String(gc.newGrade)) : '-') + '</td>';
+          h += '</tr>';
+        }
+      }
+      h += '</tbody></table></div></div>';
+    }
+
+    // 新增学生
+    if (d.added && d.added.length) {
+      h += '<div class="chart-container"><h3>新增学生（+' + d.added.length + ' 人）</h3>';
+      h += '<table class="preview-table"><thead><tr><th>学号</th><th>姓名</th><th>性别</th></tr></thead><tbody>';
+      for (var ai = 0; ai < d.added.length; ai++) {
+        h += '<tr><td>' + E(d.added[ai].studentId) + '</td><td>' + E(d.added[ai].name) + '</td><td>' + E(d.added[ai].gender) + '</td></tr>';
+      }
+      h += '</tbody></table></div>';
+    }
+
+    // 删除学生
+    if (d.removed && d.removed.length) {
+      h += '<div class="chart-container"><h3>删除学生（-' + d.removed.length + ' 人）</h3>';
+      h += '<table class="preview-table"><thead><tr><th>学号</th><th>姓名</th><th>性别</th></tr></thead><tbody>';
+      for (var ri = 0; ri < d.removed.length; ri++) {
+        h += '<tr><td>' + E(d.removed[ri].studentId) + '</td><td>' + E(d.removed[ri].name) + '</td><td>' + E(d.removed[ri].gender) + '</td></tr>';
+      }
+      h += '</tbody></table></div>';
+    }
+
+    el.innerHTML = h;
+    loadCH();
+    toast('对比完成！共发现 ' + d.summary.modified + ' 处变动', 'success');
+  }).catch(function(e) {
+    toast(e.error || '对比失败', 'error');
+  });
+}
+
+// ============================================================
+//  页面5：签名确认（完全按截图1重写）
+// ============================================================
+function loadSig() {
+  api('/api/files').then(function(f) {
+    var sel = document.getElementById('sfs');
+    var html = '<option value="">-- 选择文件 --</option>';
+    for (var i = 0; i < f.length; i++) {
+      html += '<option value="' + f[i].id + '">' + E(f[i].original_name) + '</option>';
+    }
+    sel.innerHTML = html;
+  }).catch(function(e) { console.error('loadSig error:', e); });
+}
+
+function onSfCh() {
+  var fid = document.getElementById('sfs').value;
+  var a = document.getElementById('sa');
+  if (!fid) { a.style.display = 'none'; return; }
+  a.style.display = 'flex';
+
+  // 自动检查是否已有生成的链接
+  refSig();
+}
+
+function genSig() {
+  var fid = document.getElementById('sfs').value;
+  if (!fid) { toast('请先选择一个文件', 'error'); return; }
+
+  toast('正在为所有学生生成确认链接...', 'info');
+
+  api('/api/signatures/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fileId: fid })
+  }).then(function(d) {
+    // 渲染签名链接列表
+    renderSL(d.signatures);
+    toast('已为 ' + d.total + ' 名学生生成确认链接', 'success');
+    // 更新进度
+    updProg({ total: d.total, confirmed: 0, signatures: d.signatures });
+  }).catch(function(e) {
+    toast(e.error || '生成链接失败', 'error');
+  });
+}
+
+function refSig() {
+  var fid = document.getElementById('sfs').value;
+  if (!fid) return;
+
+  api('/api/signatures?fileId=' + fid).then(function(sig) {
+    var list = sig.signatures || [];
+
+    if (!list.length) {
+      document.getElementById('sla').innerHTML = '';
+      document.getElementById('ps').style.display = 'none';
+      return;
+    }
+
+    // 为每个链接拼接完整URL
+    var host = location.origin;
+    for (var i = 0; i < list.length; i++) {
+      list[i].link = host + '/confirm.html?token=' + list[i].token;
+    }
+
+    renderSL(list);
+    updProg(sig);
+  }).catch(function(e) { console.error('refSig error:', e); });
+}
+
+// 渲染签名链接列表 —— 完全按截图1的样式
+function renderSL(sig) {
+  var container = document.getElementById('sla');
+  if (!sig || !sig.length) {
+    container.innerHTML = '';
+    return;
+  }
+
+  var h = '';
+
+  // 标题区
+  h += '<div class="sig-generated-info">';
+  h += '<strong>&#x1F517; 确认链接已生成（共 ' + sig.length + ' 名学生）</strong>';
+  h += '<div class="sig-generated-hint">请将以下链接发送给学生。每条链接包含学生姓名，方便识别。</div>';
+  h += '</div>';
+
+  // 学生列表
+  h += '<div class="sig-student-list">';
+  for (var i = 0; i < sig.length; i++) {
+    var s = sig[i];
+    h += '<div class="sig-student-item">';
+    // 姓名
+    h += '<span class="sig-stu-name">' + E(s.studentName) + '</span>';
+    // 课程数（从全局变量获取或显示默认值）
+    h += '<span class="sig-stu-course-count">' + (s.courseCount || 5) + ' 门课程</span>';
+    // 链接输入框
+    h += '<input class="sig-link-input" type="text" readonly value="' + E(s.link) + '" />';
+    // 复制按钮
+    h += '<button class="btn-copy-sm" onclick="cpTxt(\'' + escapeAttr(s.link) + '\')">&#x1F4CB; 复制</button>';
+    // 发送按钮（打开链接）
+    h += '<button class="btn-send-sm" onclick="window.open(\'' + E(s.link) + '\')">&#x1F4E8; 发送</button>';
+    h += '</div>';
+  }
+  h += '</div>';
+
+  container.innerHTML = h;
+}
+
+// 更新进度条和状态列表
+function updProg(d) {
+  var sec = document.getElementById('ps');
+  sec.style.display = 'block';
+
+  var total = d.total || 0;
+  var confirmed = d.confirmed || 0;
+  var pct = total ? ((confirmed / total) * 100).toFixed(1) : 0;
+
+  document.getElementById('ptxt').textContent = confirmed + ' / ' + total + ' 已确认 (' + pct + '%)';
+  document.getElementById('pbar').style.width = pct + '%';
+
+  var list = d.signatures || [];
+  var slstHtml = '';
+  for (var i = 0; i < list.length; i++) {
+    var s = list[i];
+    var dotClass = s.confirmed ? 'dot-ok' : 'dot-pd';
+    slstHtml += '<div class="status-item">';
+    slstHtml += '<span class="status-dot ' + dotClass + '"></span>';
+    slstHtml += '<span class="status-name">' + E(s.studentName) + '</span>';
+    slstHtml += '<span class="status-detail">' + E(s.studentName) + '(' + E(s.studentId || '') + ')' + (s.confirmed ? ' 确认于 ' + fmtDT(s.confirmed_at) : ' 待确认') + '</span>';
+    slstHtml += '</div>';
+  }
+  document.getElementById('slst').innerHTML = slstHtml;
+}
+
+// ============================================================
+//  页面6：学生信息
+// ============================================================
+var allStu = [];
+
+function loadStu() {
+  var fid = document.getElementById('sfs2').value;
+  var url = fid ? '/api/students?fileId=' + fid : '/api/students';
+  api(url).then(function(r) {
+    allStu = r;
+    popSF();
+    rendStu(r);
+  }).catch(function(e) { console.error('loadStu error:', e); });
+}
+
+function popSF() {
+  api('/api/files').then(function(f) {
+    var sel = document.getElementById('sfs2');
+    var cv = sel.value;
+    var html = '<option value="">-- 所有 --</option>';
+    for (var i = 0; i < f.length; i++) {
+      html += '<option value="' + f[i].id + '"' + (f[i].id === cv ? ' selected' : '') + '>' + E(f[i].original_name) + '</option>';
+    }
+    sel.innerHTML = html;
+  }).catch(function() {});
+}
+
+function rendStu(rows) {
+  var hd = document.getElementById('sth');
+  var bd = document.getElementById('stb');
+  if (!rows.length) {
+    hd.innerHTML = '';
+    bd.innerHTML = '<tr><td colspan="99" class="empty-state">暂无数据</td></tr>';
+    return;
+  }
+
+  // 收集所有课程名
+  var cn = [];
+  for (var ri = 0; ri < rows.length; ri++) {
+    var grades = rows[ri].grades || [];
+    for (var gi = 0; gi < grades.length; gi++) {
+      if (cn.indexOf(grades[gi].course) < 0) cn.push(grades[gi].course);
+    }
+  }
+
+  // 表头
+  var h = '<tr><th>学号</th><th>姓名</th><th>性别</th>';
+  for (var ci = 0; ci < cn.length; ci++) {
+    h += '<th>' + E(cn[ci]) + '</th>';
+  }
+  h += '</tr>';
+  hd.innerHTML = h;
+
+  // 表体
+  var bodyHtml = '';
+  for (var ri = 0; ri < rows.length; ri++) {
+    var r = rows[ri];
+    bodyHtml += '<tr>';
+    bodyHtml += '<td>' + E(r.studentId) + '</td>';
+    bodyHtml += '<td style="font-weight:500">' + E(r.name) + '</td>';
+    bodyHtml += '<td>' + E(r.gender) + '</td>';
+    for (var ci = 0; ci < cn.length; ci++) {
+      var found = null;
+      var grades = r.grades || [];
+      for (var gi = 0; gi < grades.length; gi++) {
+        if (grades[gi].course === cn[ci]) { found = grades[gi]; break; }
+      }
+      bodyHtml += '<td>' + (found ? FG(found) : '<span style="color:#ccc">-</span>') + '</td>';
+    }
+    bodyHtml += '</tr>';
+  }
+  bd.innerHTML = bodyHtml;
+}
+
+function filtStu() {
+  var q = document.getElementById('ss').value.trim().toLowerCase();
+  if (!q) return rendStu(allStu);
+
+  var filtered = [];
+  for (var i = 0; i < allStu.length; i++) {
+    var r = allStu[i];
+    if (r.studentId.toLowerCase().indexOf(q) >= 0 || r.name.toLowerCase().indexOf(q) >= 0) {
+      filtered.push(r);
+    }
+  }
+  rendStu(filtered);
+}
+
+// ============================================================
+//  工具函数
+// ============================================================
+
+function E(s) {
+  if (s === null || s === undefined) return '';
+  var d = document.createElement('div');
+  d.textContent = String(s);
+  return d.innerHTML;
+}
+
+function escapeAttr(s) {
+  return String(s).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+function fmtD(s) {
+  if (!s) return '-';
+  try { return new Date(s).toLocaleString('zh-CN'); } catch(e) { return s; }
+}
+
+function fmtDT(s) {
+  if (!s) return '-';
+  try { return new Date(s).toLocaleString('zh-CN'); } catch(e) { return s; }
+}
+
+function cpTxt(t) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(t).then(function() {
+      toast('已复制到剪贴板', 'success');
+    }).catch(doFallback);
+  } else {
+    doFallback();
+  }
+  function doFallback() {
+    var ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.cssText = 'position:fixed;left:-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast('已复制到剪贴板', 'success');
+  }
+}
+
+// 刷新所有文件下拉框
+function refreshAllSelects() {
+  api('/api/files').then(function(f) {
+    var optHtml = '';
+    for (var i = 0; i < f.length; i++) {
+      optHtml += '<option value="' + f[i].id + '">' + E(f[i].original_name) + '</option>';
+    }
+
+    // 分析页面的文件选择器
+    var afs = document.getElementById('afs');
+    if (afs) afs.innerHTML = '<option value="">-- 选择文件 --</option>' + optHtml;
+
+    // 学生信息页面
+    var sfs2 = document.getElementById('sfs2');
+    if (sfs2) {
+      var cv = sfs2.value;
+      sfs2.innerHTML = '<option value="">-- 所有 --</option>' + optHtml;
+      if (cv) sfs2.value = cv;
+    }
+  }).catch(function() {});
+}
+
+// ============================================================
+//  初始化
+// ============================================================
+console.log('[V5] 初始化...');
+
+// 验证会话
+api('/api/session').then(function(sess) {
+  if (!sess.logged) { location.href = '/login.html'; return; }
+  try { document.getElementById('displayUser').textContent = sess.user.name || '辅导员'; } catch(e) {}
+  console.log('[V5] 会话验证通过');
+}).catch(function(err) {
+  console.error('[V5] 会话验证失败:', err);
+  location.href = '/login.html';
+  return;
+});
+
+// 加载初始数据
+loadFiles();
+
+// 填充各页面文件选择器
+api('/api/files').then(function(f) {
+  var optStr = '';
+  for (var i = 0; i < f.length; i++) {
+    optStr += '<option value="' + f[i].id + '">' + E(f[i].original_name) + '</option>';
+  }
+  // 数据分析
+  var afs = document.getElementById('afs');
+  if (afs) afs.innerHTML = '<option value="">-- 选择文件 --</option>' + optStr;
+}).catch(function() {});
+
+console.log('[V5] 就绪');
+</script>
+</body>
+</html>

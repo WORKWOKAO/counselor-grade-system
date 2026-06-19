@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JS诊断测试</title>
+<style>
+body { font-family: sans-serif; padding: 40px; background: #fff; }
+#js-status { padding: 20px; border-radius: 10px; margin: 20px 0; font-size: 18px; font-weight: bold; }
+.js-ok { background: #d4edda; color: #155724; border: 2px solid #c3e6cb; }
+.js-fail { background: #f8d7da; color: #721c24; border: 2px solid #f5c6cb; }
+.test-btn { padding: 15px 30px; font-size: 16px; cursor: pointer; background: #5b7cfa; color: #fff; border: none; border-radius: 8px; margin: 10px 5px; }
+.test-btn:hover { background: #4a6cf7; }
+#click-result { margin-top: 20px; font-size: 20px; color: #27ae60; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>🔧 JavaScript 诊断测试页面</h1>
+<p>如果你能看到下面绿色的"JavaScript 正常运行"提示，说明JS可以执行。</p>
+
+<div id="js-status" class="js-fail">⏳ 检测中...</div>
+
+<button class="test-btn" onclick="testClick()">🖱️ 点击测试按钮</button>
+<button class="test-btn" onclick="window.location.href='/index.html'">🔙 返回主系统</button>
+
+<div id="click-result"></div>
+
+<hr style="margin:30px 0;">
+<h3>浏览器信息：</h3>
+<pre id="browser-info"></pre>
+
+<script>
+// === 最基础的JS测试 ===
+console.log('[DIAG] Script tag 1 executing...');
+
+document.getElementById('js-status').className = 'js-ok';
+document.getElementById('js-status').textContent = '✅ JavaScript 正常运行！';
+
+document.getElementById('browser-info').textContent = JSON.stringify({
+  userAgent: navigator.userAgent,
+  cookieEnabled: navigator.cookieEnabled,
+  platform: navigator.platform,
+  language: navigator.language,
+  localStorageTest: (function() { try { localStorage.setItem('test','1'); localStorage.removeItem('test'); return 'OK'; } catch(e) { return 'FAIL: '+e; } })()
+}, null, 2);
+
+function testClick() {
+  document.getElementById('click-result').textContent = '✅ 按钮点击事件正常！时间: ' + new Date().toLocaleString();
+  console.log('[DIAG] Button clicked!');
+}
+</script>
+
+</body>
+</html>
